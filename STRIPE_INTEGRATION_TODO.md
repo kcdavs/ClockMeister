@@ -106,6 +106,7 @@ allows it for subscriptions, so it is left out (mode is `payment`).
 - [ ] Stripe (live) → Settings → Customer emails: turn on "Successful payments" receipts
 - [x] Live keys in Vercel Production (2026-11-19); live checkout verified (`cs_live_`). Preview stays on sandbox.
 - [x] Owner test purchase in live mode with a $300-off one-use code (`OWNERTEST`); refund it in the Dashboard
+- [x] Live promo code `MADISON` (2026-12-07): coupon "First customer", $200 off ($350 → $150), 1 use total
 
 ## Resources
 
