@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useClockColors } from "./ClockColors";
 import styles from "./BuyButton.module.css";
 
-export default function BuyButton() {
+export default function BuyButton({ label = "Buy this clock · $350 →" }: { label?: string }) {
   const { colors } = useClockColors();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -33,7 +33,7 @@ export default function BuyButton() {
   return (
     <div className={styles.buy}>
       <button className={`${styles.button} label`} onClick={buy} disabled={busy}>
-        {busy ? "Opening checkout…" : "Buy this clock · $350 →"}
+        {busy ? "Opening checkout…" : label}
       </button>
       {error && <p className={styles.error} role="alert">{error}. Please try again.</p>}
     </div>

@@ -1,0 +1,195 @@
+/* Buy bar: one row right under the hero, same columns as the hero (2fr 1fr 3fr | 10fr),
+   so the Buy button sits under the clock. */
+.bar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 3fr 10fr;
+  gap: var(--rule);
+  background: var(--ink);
+  border-bottom: var(--rule) solid var(--ink);
+}
+
+.bar > .price,
+.bar > .buyCell {
+  background: var(--paper);
+}
+
+.price {
+  grid-column: 1 / 4;
+  padding: var(--space-3);
+  display: flex;
+  align-items: center;
+}
+
+.buyCell {
+  padding: var(--space-3);
+  display: flex;
+  justify-content: center;
+}
+
+/* Same look as BuyButton: solid ink, accent red on hover */
+.buy {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.buy:hover {
+  background: var(--red);
+  color: var(--red-text);
+}
+
+/* ---- Review window ---- */
+.dialog {
+  margin: auto; /* centered (the site's reset removes the browser's default margins) */
+  padding: 0;
+  border: var(--rule) solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  width: min(960px, 94vw);
+  max-height: 92svh;
+}
+
+.dialog::backdrop {
+  background: rgb(20 20 20 / 0.55);
+}
+
+.window {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--rule);
+  background: var(--ink);
+}
+
+.window > .picture,
+.window > .summary {
+  background: var(--paper);
+}
+
+/* Fills the window's full height; the clock is fitted inside it */
+.picture {
+  position: relative;
+  min-height: min(80svh, 720px);
+}
+
+.summary {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.intro {
+  color: var(--muted);
+}
+
+.parts {
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+
+.part {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--ink);
+}
+
+.swatch {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--ink);
+}
+
+.color {
+  text-align: right;
+}
+
+/* BuyButton brings its own side padding (space-3); cancel it here */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-3));
+}
+
+.back {
+  align-self: flex-start;
+  margin-left: var(--space-3);
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.back:hover {
+  color: var(--red);
+}
+
+.close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+/* Phones: one column; the window fills the screen and scrolls */
+@media (max-width: 860px) {
+  .bar {
+    grid-template-columns: 1fr;
+  }
+  .price {
+    grid-column: auto;
+    display: none; /* the button says it all on a phone */
+  }
+  .buyCell {
+    justify-content: stretch;
+  }
+  .buy {
+    width: 100%;
+  }
+  .dialog {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100svh;
+    max-height: 100svh;
+    margin: 0;
+    border: none;
+  }
+  .window {
+    grid-template-columns: 1fr;
+    min-height: 100%;
+  }
+  .picture {
+    aspect-ratio: auto;
+    height: 62svh;
+  }
+}

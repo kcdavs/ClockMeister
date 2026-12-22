@@ -150,14 +150,3 @@
   }
 }
 
-/* "Done? Review & buy" under the presets: points down to the review section */
-.reviewLink {
-  display: inline-block;
-  margin: 0 var(--space-3) var(--space-3);
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-}
-
-.reviewLink:hover {
-  color: var(--red);
-}
