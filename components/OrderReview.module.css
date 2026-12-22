@@ -1,6 +1,6 @@
-/* Buy cell: in the hero's sidebar, right above the room photo */
+/* Buy: under the presets, in the same cell (no rule between them) */
 .bar {
-  padding: var(--space-3);
+  padding: 0 var(--space-3) var(--space-3);
 }
 
 /* Same look as BuyButton: solid ink, accent red on hover */

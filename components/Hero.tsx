@@ -37,12 +37,11 @@ export default function Hero() {
         ))}
       </ul>
 
+      {/* Presets, then Buy in the same cell (Buy opens "Review your order" before Stripe) */}
       <div className={styles.presets}>
         <Presets />
+        <OrderReview />
       </div>
-
-      {/* Buy, right above the room photo; it opens "Review your order" before Stripe */}
-      <OrderReview className={styles.buy} />
 
       {/* A real clock at home, filling this cell (cropped to fit). Location data was stripped.
           sizes: on desktop the cell is tall and narrow, so the photo is drawn wider than the

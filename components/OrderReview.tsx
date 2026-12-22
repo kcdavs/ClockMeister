@@ -1,6 +1,6 @@
 "use client";
 
-// The Buy button, in the hero's sidebar right above the room photo, and the
+// The Buy button, under the color presets in the hero's sidebar (above the room photo), and the
 // "Review your order" window it opens: a still picture of their clock + every part's color,
 // then "Looks right: checkout" (BuyButton → Stripe) or "Go back and change".
 // Added after a friend bought a clock in colors they didn't mean to pick.
@@ -17,7 +17,7 @@ import styles from "./OrderReview.module.css";
 
 const PARTS = ZONES.filter((z) => z.id !== "fixed");
 
-export default function OrderReview({ className = "" }: { className?: string }) {
+export default function OrderReview() {
   const { colors } = useClockColors();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -29,7 +29,7 @@ export default function OrderReview({ className = "" }: { className?: string }) 
   const close = () => dialog.current?.close();
 
   return (
-    <div className={`${styles.bar} ${className}`} id="buy">
+    <div className={styles.bar} id="buy">
       <button className={`${styles.buy} label`} onClick={show}>
         Buy this clock · $350 →
       </button>
