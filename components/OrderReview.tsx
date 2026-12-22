@@ -1,6 +1,6 @@
 "use client";
 
-// The Buy button, right below the 3D clock (so buyers scroll past their colors first), and the
+// The Buy button, in the hero's sidebar right above the room photo, and the
 // "Review your order" window it opens: a still picture of their clock + every part's color,
 // then "Looks right: checkout" (BuyButton → Stripe) or "Go back and change".
 // Added after a friend bought a clock in colors they didn't mean to pick.
@@ -17,7 +17,7 @@ import styles from "./OrderReview.module.css";
 
 const PARTS = ZONES.filter((z) => z.id !== "fixed");
 
-export default function OrderReview() {
+export default function OrderReview({ className = "" }: { className?: string }) {
   const { colors } = useClockColors();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -29,13 +29,10 @@ export default function OrderReview() {
   const close = () => dialog.current?.close();
 
   return (
-    <section className={styles.bar} id="buy">
-      <p className={`${styles.price} label`}>Your clock · $350</p>
-      <div className={styles.buyCell}>
-        <button className={`${styles.buy} label`} onClick={show}>
-          Buy this clock · $350 →
-        </button>
-      </div>
+    <div className={`${styles.bar} ${className}`} id="buy">
+      <button className={`${styles.buy} label`} onClick={show}>
+        Buy this clock · $350 →
+      </button>
 
       <dialog
         ref={dialog}
@@ -76,6 +73,6 @@ export default function OrderReview() {
           <button className={styles.close} onClick={close} aria-label="Close">✕</button>
         </div>
       </dialog>
-    </section>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import roomPhoto from "@/public/photos/clock-in-room.jpg";
 import ClockViewer from "./ClockViewer";
+import OrderReview from "./OrderReview";
 import Presets from "./Presets";
 import styles from "./Hero.module.css";
 
@@ -39,6 +40,9 @@ export default function Hero() {
       <div className={styles.presets}>
         <Presets />
       </div>
+
+      {/* Buy, right above the room photo; it opens "Review your order" before Stripe */}
+      <OrderReview className={styles.buy} />
 
       {/* A real clock at home, filling this cell (cropped to fit). Location data was stripped.
           sizes: on desktop the cell is tall and narrow, so the photo is drawn wider than the

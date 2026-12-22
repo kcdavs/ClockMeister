@@ -1,29 +1,6 @@
-/* Buy bar: one row right under the hero, same columns as the hero (2fr 1fr 3fr | 10fr),
-   so the Buy button sits under the clock. */
+/* Buy cell: in the hero's sidebar, right above the room photo */
 .bar {
-  display: grid;
-  grid-template-columns: 2fr 1fr 3fr 10fr;
-  gap: var(--rule);
-  background: var(--ink);
-  border-bottom: var(--rule) solid var(--ink);
-}
-
-.bar > .price,
-.bar > .buyCell {
-  background: var(--paper);
-}
-
-.price {
-  grid-column: 1 / 4;
   padding: var(--space-3);
-  display: flex;
-  align-items: center;
-}
-
-.buyCell {
-  padding: var(--space-3);
-  display: flex;
-  justify-content: center;
 }
 
 /* Same look as BuyButton: solid ink, accent red on hover */
@@ -163,16 +140,6 @@
 
 /* Phones: one column; the window fills the screen and scrolls */
 @media (max-width: 860px) {
-  .bar {
-    grid-template-columns: 1fr;
-  }
-  .price {
-    grid-column: auto;
-    display: none; /* the button says it all on a phone */
-  }
-  .buyCell {
-    justify-content: stretch;
-  }
   .buy {
     width: 100%;
   }
