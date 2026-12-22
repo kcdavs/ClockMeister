@@ -2,8 +2,11 @@
 
 // "View on your wall": augmented reality, like Amazon's "View in your space".
 // On a phone, the camera opens and the customer taps a wall to hang a life-size clock there,
-// in the colors they picked. iPhone uses Apple's Quick Look, Android uses Chrome's AR or
-// Google's Scene Viewer; Google's <model-viewer> handles all of that for us.
+// in the colors they picked.
+//  - iPhone/iPad: Apple's AR Quick Look, with a file we build ourselves (lib/wallUsdz.ts) so it
+//    sticks to the WALL and can't be resized. Add ?artest=1 to the page link to get test buttons
+//    for the three possible orientations (A/B/C) while we find the right one on a real iPhone.
+//  - Android: Chrome's AR or Google's Scene Viewer, through Google's <model-viewer>.
 // On a computer, the button shows a QR code: scanning it opens this page on the phone with the
 // same colors (they ride along in the link as ?clock=...).
 //
@@ -62,6 +65,9 @@ function watchPointer(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 const isPhone = () => window.matchMedia(COARSE).matches;
+const never = () => () => {};
+const isIos = () => document.createElement("a").relList.supports("ar"); // AR Quick Look
+const IOS_DEFAULT: "A" | "B" | "C" = "A"; // orientation used by the main button (until tested)
 const notKnownOnServer = () => null;
 
 let scriptLoading: Promise<void> | null = null;
@@ -83,6 +89,9 @@ export default function ViewOnWall() {
   const [arReady, setArReady] = useState(false);
   const [unsupported, setUnsupported] = useState(false);
   const [qr, setQr] = useState<string | null>(null);
+  const ios = useSyncExternalStore(never, isIos, () => false);
+  const [preparing, setPreparing] = useState(false);
+  const [testMode] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("artest"));
   const buttonRef = useRef<HTMLButtonElement>(null);
   const viewerRef = useRef<ModelViewer | null>(null);
   const holderRef = useRef<HTMLDivElement>(null);
@@ -102,6 +111,13 @@ export default function ViewOnWall() {
     const watcher = new IntersectionObserver(async ([entry]) => {
       if (!entry.isIntersecting || viewerRef.current) return;
       watcher.disconnect();
+      if (ios) {
+        // iPhone: no model-viewer needed, just get the clock model ready
+        const { preloadClock } = await import("@/lib/wallUsdz");
+        await preloadClock();
+        setArReady(true);
+        return;
+      }
       await loadModelViewer();
       const mv = document.createElement("model-viewer") as ModelViewer;
       mv.setAttribute("src", AR_MODEL);
@@ -120,7 +136,7 @@ export default function ViewOnWall() {
     }, { rootMargin: "200px" });
     watcher.observe(buttonRef.current);
     return () => watcher.disconnect();
-  }, [phone]);
+  }, [phone, ios]);
 
   // Keep the AR clock painted in the current colors
   useEffect(() => {
@@ -132,7 +148,19 @@ export default function ViewOnWall() {
     }
   }, [arReady, colors]);
 
+  // iPhone: build the wall-anchored AR file in the current colors, then open Quick Look
+  async function openOnIphone(variant: "A" | "B" | "C") {
+    setPreparing(true);
+    try {
+      const { makeWallUsdz, openQuickLook } = await import("@/lib/wallUsdz");
+      openQuickLook(await makeWallUsdz(colors, variant));
+    } finally {
+      setPreparing(false);
+    }
+  }
+
   async function onClick() {
+    if (phone && ios) return openOnIphone(IOS_DEFAULT);
     if (phone) {
       if (arReady && !unsupported) await viewerRef.current?.activateAR();
       return;
@@ -154,10 +182,20 @@ export default function ViewOnWall() {
         ref={buttonRef}
         className={`${styles.button} label`}
         onClick={onClick}
-        disabled={phone && (!arReady || unsupported)}
+        disabled={phone && (!arReady || unsupported || preparing)}
       >
-        {phone && !arReady ? "Loading wall view…" : "View on your wall ↗"}
+        {phone && !arReady ? "Loading wall view…" : preparing ? "Preparing your clock…" : "View on your wall ↗"}
       </button>
+      {phone && ios && testMode && arReady && (
+        <div className={styles.tests}>
+          <p className={styles.note}>Test: which one hangs right on the wall?</p>
+          {(["A", "B", "C"] as const).map((v) => (
+            <button key={v} className={`${styles.button} label`} disabled={preparing} onClick={() => openOnIphone(v)}>
+              Wall test {v}
+            </button>
+          ))}
+        </div>
+      )}
       {phone && unsupported && (
         <p className={styles.note}>This phone doesn&apos;t support AR, sorry.</p>
       )}

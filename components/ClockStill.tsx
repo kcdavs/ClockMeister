@@ -1,6 +1,7 @@
 "use client"; // 3D runs in the browser
 
-// A still, straight-on picture of a clock in the given colors (used on the /success page).
+// A still, straight-on picture of a clock in the given colors (home page "Your clock" review
+// section, and the /success page).
 // Reuses the configurator's model and framing (ClockViewer), with no controls or clicking.
 // It only redraws when something changes ("demand"), so it doesn't keep the phone busy.
 
@@ -40,7 +41,7 @@ export default function ClockStill({ colors }: { colors: Colors }) {
             </Center>
           </group>
           <FitCamera target={clockRef} signal={0} />
-          <RedrawOnce />
+          <RedrawOnce signal={colors} />
         </Suspense>
       </Canvas>
     </div>
@@ -48,14 +49,15 @@ export default function ClockStill({ colors }: { colors: Colors }) {
 }
 
 // With frameloop="demand" nothing redraws by itself. FitCamera moves the camera after the
-// model appears, so ask for one more frame once everything is in place.
-function RedrawOnce() {
+// model appears, so ask for one more frame once everything is in place, and again whenever
+// `signal` changes (new colors).
+function RedrawOnce({ signal }: { signal: unknown }) {
   const invalidate = useThree((s) => s.invalidate);
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => s.size.height);
   useEffect(() => {
     const id = requestAnimationFrame(() => invalidate());
     return () => cancelAnimationFrame(id);
-  }, [invalidate, width, height]);
+  }, [invalidate, width, height, signal]);
   return null;
 }

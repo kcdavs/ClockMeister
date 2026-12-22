@@ -1,9 +1,7 @@
 import Image from "next/image";
 import roomPhoto from "@/public/photos/clock-in-room.jpg";
-import BuyButton from "./BuyButton";
 import ClockViewer from "./ClockViewer";
 import Presets from "./Presets";
-import ViewOnWall from "./ViewOnWall";
 import styles from "./Hero.module.css";
 
 const SPECS = [
@@ -40,8 +38,10 @@ export default function Hero() {
 
       <div className={styles.presets}>
         <Presets />
-        <BuyButton />
-        <ViewOnWall />
+        {/* Buy lives below the clock (components/Review), so buyers see their colors first */}
+        <a href="#review" className={`${styles.reviewLink} label`}>
+          Done? Review &amp; buy ↓
+        </a>
       </div>
 
       {/* A real clock at home, filling this cell (cropped to fit). Location data was stripped.

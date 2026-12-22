@@ -26,6 +26,13 @@
   opacity: 0.6;
 }
 
+.tests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+}
+
 .note {
   font-size: 0.85rem;
   max-width: 28ch;

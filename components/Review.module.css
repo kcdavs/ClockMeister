@@ -1,0 +1,78 @@
+/* "Your clock" review section: picture on the left, parts list + Buy on the right.
+   Sits in the 10fr column of the shared section grid (Sections.module.css). */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--rule);
+  background: var(--ink);
+  padding: 0;
+  min-width: 0;
+}
+
+.body > * {
+  background: var(--paper);
+}
+
+/* The clock is ~0.45 wide per 1 tall; keep its shape so the still render fills the cell */
+.picture {
+  position: relative;
+  aspect-ratio: 0.5;
+  max-height: 85svh;
+  width: 100%;
+}
+
+.summary {
+  padding: var(--space-4) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.parts {
+  list-style: none;
+  margin: 0 var(--space-4);
+  border-top: 2px solid var(--ink);
+}
+
+.part {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--ink);
+}
+
+.swatch {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--ink);
+}
+
+.color {
+  text-align: right;
+}
+
+/* BuyButton and ViewOnWall bring their own side padding (space-3); line them up with the list */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: calc(var(--space-4) - var(--space-3));
+}
+
+@media (max-width: 860px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+  .picture {
+    max-height: none;
+    aspect-ratio: 0.5;
+  }
+  .parts {
+    margin: 0 var(--space-3);
+  }
+  .actions {
+    padding-left: 0;
+  }
+}
