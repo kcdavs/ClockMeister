@@ -3,6 +3,7 @@ import roomPhoto from "@/public/photos/clock-in-room.jpg";
 import BuyButton from "./BuyButton";
 import ClockViewer from "./ClockViewer";
 import Presets from "./Presets";
+import ViewOnWall from "./ViewOnWall";
 import styles from "./Hero.module.css";
 
 const SPECS = [
@@ -40,6 +41,7 @@ export default function Hero() {
       <div className={styles.presets}>
         <Presets />
         <BuyButton />
+        <ViewOnWall />
       </div>
 
       {/* A real clock at home, filling this cell (cropped to fit). Location data was stripped.

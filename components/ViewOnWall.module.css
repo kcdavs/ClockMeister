@@ -1,0 +1,63 @@
+.wall {
+  padding: 0 var(--space-3) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Outline style: secondary to the solid Buy button */
+.button {
+  align-self: flex-start;
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: calc(var(--space-2) - 2px) var(--space-3);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.note {
+  font-size: 0.85rem;
+  max-width: 28ch;
+}
+
+.qr {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.qr img {
+  border: 3px solid var(--ink);
+}
+
+/* model-viewer stays out of sight on the page (the phone's own AR screen takes over);
+   in Chrome's built-in AR it becomes the full-screen view. */
+.viewer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.viewer[ar-status="session-started"],
+.viewer[ar-status="object-placed"] {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1000;
+}
