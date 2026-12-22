@@ -67,7 +67,9 @@ function watchPointer(onChange: () => void) {
 const isPhone = () => window.matchMedia(COARSE).matches;
 const never = () => () => {};
 const isIos = () => document.createElement("a").relList.supports("ar"); // AR Quick Look
-const IOS_DEFAULT: "A" | "B" | "C" = "A"; // orientation used by the main button (until tested)
+// Wall orientation for the main button. "A" = the usual turn for Apple's wall anchors
+// (its Y axis points out of the wall). The ?artest=1 buttons can confirm B/C if needed.
+const IOS_DEFAULT: "A" | "B" | "C" = "A";
 const notKnownOnServer = () => null;
 
 let scriptLoading: Promise<void> | null = null;
@@ -149,7 +151,7 @@ export default function ViewOnWall() {
   }, [arReady, colors]);
 
   // iPhone: build the wall-anchored AR file in the current colors, then open Quick Look
-  async function openOnIphone(variant: "A" | "B" | "C") {
+  async function openOnIphone(variant: "A" | "B" | "C" | "floor") {
     setPreparing(true);
     try {
       const { makeWallUsdz, openQuickLook } = await import("@/lib/wallUsdz");
@@ -186,6 +188,21 @@ export default function ViewOnWall() {
       >
         {phone && !arReady ? "Loading wall view…" : preparing ? "Preparing your clock…" : "View on your wall ↗"}
       </button>
+      {phone && ios && arReady && (
+        <details className={styles.tips}>
+          <summary className={styles.note}>Tips for placing it</summary>
+          <ol className={styles.note}>
+            <li>Stand about 3 feet from the wall, in good light.</li>
+            <li>Aim at a spot with some detail: a light switch, outlet or picture frame. Plain walls are hard for the phone to see.</li>
+            <li>Move the phone slowly side to side until the clock appears.</li>
+            <li>Drag it with one finger to slide it along the wall. It&apos;s always true size.</li>
+            <li>Something off? Tap <b>Object</b> at the top, then <b>AR</b>, to start over.</li>
+          </ol>
+          <button className={styles.textButton} disabled={preparing} onClick={() => openOnIphone("floor")}>
+            Can&apos;t find your wall? Stand it on the floor instead
+          </button>
+        </details>
+      )}
       {phone && ios && testMode && arReady && (
         <div className={styles.tests}>
           <p className={styles.note}>Test: which one hangs right on the wall?</p>

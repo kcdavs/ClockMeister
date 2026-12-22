@@ -23,7 +23,9 @@ export const VARIANTS = {
   B: new THREE.Euler(-Math.PI / 2, Math.PI, 0, "YXZ"), // face → anchor Y, clock top → anchor +Z
   C: new THREE.Euler(0, 0, 0), // unchanged: face → anchor Z
 } as const;
-export type Variant = keyof typeof VARIANTS;
+// "floor" = no wall anchoring: Quick Look sets it on the floor or a table, standing upright.
+// The fallback when the phone can't find the wall (plain walls are hard without LiDAR).
+export type Variant = keyof typeof VARIANTS | "floor";
 
 let modelPromise: Promise<THREE.Group> | null = null;
 export function preloadClock() {
@@ -70,19 +72,24 @@ export async function makeWallUsdz(colors: Colors, variant: Variant): Promise<st
   const box = new THREE.Box3().setFromObject(upright);
   const centered = new THREE.Group();
   centered.add(upright);
-  upright.position.set(-(box.min.x + box.max.x) / 2, -(box.min.y + box.max.y) / 2, -box.min.z);
+  const floor = variant === "floor";
+  upright.position.set(
+    -(box.min.x + box.max.x) / 2,
+    floor ? -box.min.y : -(box.min.y + box.max.y) / 2, // on the floor: bottom at 0
+    floor ? -(box.min.z + box.max.z) / 2 : -box.min.z, // on the wall: back at 0
+  );
 
   // Turn it to match Apple's wall anchor
   const scene = new THREE.Scene();
   const turned = new THREE.Group();
-  turned.rotation.copy(VARIANTS[variant]);
+  if (!floor) turned.rotation.copy(VARIANTS[variant]);
   turned.add(centered);
   scene.add(turned);
   scene.updateMatrixWorld(true);
 
   const data = await new USDZExporter().parseAsync(scene, {
-    ar: { anchoring: { type: "plane" }, planeAnchoring: { alignment: "vertical" } },
-    includeAnchoringProperties: true,
+    ar: { anchoring: { type: "plane" }, planeAnchoring: { alignment: floor ? "horizontal" : "vertical" } },
+    includeAnchoringProperties: !floor,
     quickLookCompatible: true,
   });
   return URL.createObjectURL(new Blob([data], { type: "model/vnd.usdz+zip" }));
