@@ -66,6 +66,25 @@ const RENAMED: [RegExp, string][] = [
   [/^Arbor W60/, "3rd Wheel"],
   [/^Arbor W42/, "4th Wheel"],
   [/^Ratchet click/, "Ratchet"],
+  // 2026-12-22 export: parts renamed in Onshape to plain descriptive names
+  [/^Mainspring barrel/, "Mainspring Barrel"],
+  [/^Drive wheel/, "Drive Wheel"],
+  [/^2nd wheel/, "2nd Wheel"],
+  [/^3rd wheel/, "3rd Wheel"],
+  [/^4th wheel/, "4th Wheel"],
+  [/^Escape wheel/, "Esc Wheel"],
+  [/^Escape pallet/, "Esc Pallet"],
+  [/^Hour hand/, "Hour Hand"],
+  [/^Minute hand/, "Minute Hand"],
+  [/^Hour wheel/, "Hour Wheel"],
+  [/^Hour pinion/, "Hour Pinion"], // the small gray part that used to share the name "Hour Wheel"
+  [/^Motion works wheel/, "Motion Works"],
+  [/^Minute arbor/, "Minute Arbor"],
+  [/^Front frame/, "Front"],
+  [/^Back frame/, "Back"],
+  [/^Pendulum bob/, "Pendant"],
+  [/^Pendulum rod/, "Pendulm Rod"],
+  [/^Shoulder bolt/, "Shoulder Bolt"],
 ];
 
 // A part's name as the site knows it ("Mirror " and three.js's underscores removed, renames applied)
@@ -89,6 +108,7 @@ export function zoneForPart(rawName: string, isSmall: boolean): ZoneId | null {
   if (name.startsWith("Esc Wheel")) return "escWheel";
   if (name.startsWith("Esc Pallet")) return "escPallet";
   if (name.startsWith("Hour Hand") || name.startsWith("Minute Hand")) return "hands";
+  if (name.startsWith("Hour Pinion")) return "accents";
   if (name.startsWith("Hour Wheel")) return isSmall ? "accents" : "hourWheel";
   if (name.startsWith("Motion Works")) return "motionWheel";
   if (name.startsWith("Minute Arbor")) return "minuteArbor";
@@ -98,10 +118,22 @@ export function zoneForPart(rawName: string, isSmall: boolean): ZoneId | null {
   if (name.startsWith("Spur gear") || name.startsWith("Ratchet")) return "ratchet";
   // Bought stainless hardware: shown as steel, can't be selected or recolored
   if (name.startsWith("Hex socket") || name.startsWith("Shoulder Bolt")) return "fixed";
+  if (name.startsWith("Flat point")) return "fixed"; // M6 grub screws in the pendulum bob
+  if (name.startsWith("Heat-set insert")) return "fixed"; // brass/bronze threaded inserts
+  if (name === "Mainspring") return "fixed"; // the steel spring inside the barrel
   if (name.startsWith("Pendulm Rod")) return "fixed";
   if (/^\d+mm (Dowel|Tube)/.test(name)) return "fixed"; // dowel pins and tube
 
   return null; // unknown part: the viewer paints it magenta so it's easy to spot
+}
+
+// How each piece of bought hardware looks (it can't be recolored). Steel unless listed here.
+export const STEEL = "#b1b6bb";
+export function hardwareFinish(rawName: string): { color: string; roughness: number } {
+  const name = partName(rawName);
+  if (name.startsWith("Heat-set insert")) return { color: "#b08d57", roughness: 0.3 }; // bronze
+  if (name === "Mainspring") return { color: "#2a3439", roughness: 0.35 }; // gunmetal grey
+  return { color: STEEL, roughness: 0.18 };
 }
 
 // The long M4 bolts that hold the two frames together. In the exploded view they're the only

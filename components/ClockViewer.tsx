@@ -13,7 +13,7 @@ import { Canvas, ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { Center, OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { ZONES, ZoneId, isFrameBolt, zoneForPart } from "@/data/zones";
+import { ZONES, ZoneId, hardwareFinish, isFrameBolt, partName, zoneForPart } from "@/data/zones";
 import { stackIndex } from "@/data/explode";
 import { DESIGN_MODE, nameFor } from "@/lib/colors";
 import { Colors, useClockColors } from "./ClockColors";
@@ -25,7 +25,6 @@ const UNMAPPED = "#ff00ff"; // magenta = a part we forgot to put in a zone
 const EDGE_ANGLE = 30; // degrees; lower = more outlines, higher = only the sharpest edges
 const EDGE_MATERIAL = new THREE.LineBasicMaterial({ color: "#111111" });
 const HOVER_GLOW = 0.15; // how much a hovered color group lights up
-const STEEL = "#b1b6bb"; // bought hardware (screws, bolts, pins, rod): stainless steel
 const FIT_MARGIN = 1.12; // 1 = clock exactly fills the viewer; bigger = more space around it
 const MIN_DISTANCE = 0.05; // closest and farthest the camera can zoom, in meters
 const MAX_DISTANCE = 2.5;
@@ -104,7 +103,7 @@ function planExplode(root: THREE.Object3D) {
 
   const onDial = (p: Part) => p.zone === "frontFrame" || p.zone === "numerals";
   // (the small "Hour Wheel" is in the accents zone, but it's part of the time train)
-  const inTimeTrain = (p: Part) => TIME_TRAIN.includes(p.zone) || p.mesh.name.startsWith("Hour_Wheel");
+  const inTimeTrain = (p: Part) => TIME_TRAIN.includes(p.zone) || /^Hour (Wheel|Pinion)/.test(partName(p.mesh.name));
   const isHardware = (p: Part) => p.zone === "fixed";
   const byDepth = (a: Part, b: Part) => lo(a) + hi(a) - (lo(b) + hi(b)); // back to front
 
@@ -182,6 +181,7 @@ function planExplode(root: THREE.Object3D) {
   //    first choice, a part centered on the pin (a gear on its arbor); otherwise the
   //    smallest part the screw sits inside. The pendulum rod goes with the pendulum.
   const printed = parts.filter((p) => !isHardware(p) && p !== rear && p !== front);
+  const hostOf = new Map<Part, Part>();
   for (const pin of parts.filter((p) => isHardware(p) && p.travel === undefined)) {
     const overlaps = (p: Part) => Math.min(hi(p), hi(pin)) - Math.max(lo(p), lo(pin));
     const offCenter = (p: Part) => across(p).distanceTo(across(pin));
@@ -191,22 +191,25 @@ function planExplode(root: THREE.Object3D) {
       return c.x > p.box.min[acrossA] && c.x < p.box.max[acrossA] && c.y > p.box.min[acrossB] && c.y < p.box.max[acrossB];
     };
     const host =
-      (pin.mesh.name.startsWith("Pendulm") && parts.find((p) => p.zone === "pendulum")) ||
+      (partName(pin.mesh.name).startsWith("Pendulm") && parts.find((p) => p.zone === "pendulum")) ||
       printed
         .filter((p) => offCenter(p) < 0.01 && overlaps(p) > 0)
         .sort((a, b) => offCenter(a) - offCenter(b) || overlaps(b) - overlaps(a))[0] ||
       printed.filter((p) => inside(p) && overlaps(p) > 0).sort((a, b) => size(a) - size(b))[0];
     pin.travel = host?.travel ?? 0;
+    if (host) hostOf.set(pin, host);
   }
 
   // 5. The pendulum and its rod also slide down (the pendulum hangs at the bottom, so "down"
   //    is from the clock's middle toward it), apart from the pallet and from each other
   const pendulum = parts.find((p) => p.zone === "pendulum");
-  const rod = parts.find((p) => p.mesh.name.startsWith("Pendulm"));
+  const rod = parts.find((p) => partName(p.mesh.name).startsWith("Pendulm"));
   const middleHeight = (wholeBox.min[vertical] + wholeBox.max[vertical]) / 2;
   const down = pendulum ? Math.sign(pendulum.box.getCenter(new THREE.Vector3())[vertical] - middleHeight) : -1;
   if (rod) rod.drop = ROD_DROP;
   if (pendulum) pendulum.drop = ROD_DROP + PENDULUM_DROP;
+  // hardware drops with its host too (the grub screws in the pendulum)
+  for (const [pin, host] of hostOf) if (pin !== rod) pin.drop = host.drop;
 
   // Store each part's home and its movement, converted into its parent's coordinates
   for (const p of parts) {
@@ -248,7 +251,7 @@ export function ClockModel({ explodeAmount, colors, hovered, onHover, onPick }: 
       const steel = zone === "fixed";
       obj.material = new THREE.MeshStandardMaterial({
         ...(steel
-          ? { color: STEEL, metalness: 1, roughness: 0.18, envMap: steelReflections, envMapIntensity: 0.9 }
+          ? { ...hardwareFinish(obj.name), metalness: 1, envMap: steelReflections, envMapIntensity: 0.9 }
           : { roughness: 0.55, metalness: 0 }),
         // nudge the surfaces back a hair so the outlines draw cleanly on top
         polygonOffset: true,
