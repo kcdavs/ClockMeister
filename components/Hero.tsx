@@ -31,16 +31,18 @@ export default function Hero() {
         </a>
       </div>
 
-      <ul className={`${styles.specs} label`}>
-        {SPECS.map((spec) => (
-          <li key={spec}>{spec}</li>
-        ))}
-      </ul>
+      {/* Buy (opens "Review your order" before Stripe), then the specs, in one cell */}
+      <div className={styles.specs}>
+        <OrderReview />
+        <ul className={`${styles.specList} label`}>
+          {SPECS.map((spec) => (
+            <li key={spec}>{spec}</li>
+          ))}
+        </ul>
+      </div>
 
-      {/* Presets, then Buy in the same cell (Buy opens "Review your order" before Stripe) */}
       <div className={styles.presets}>
         <Presets />
-        <OrderReview />
       </div>
 
       {/* A real clock at home, filling this cell (cropped to fit). Location data was stripped.

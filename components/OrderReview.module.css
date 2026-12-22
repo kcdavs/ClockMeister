@@ -1,6 +1,6 @@
-/* Buy: under the presets, in the same cell (no rule between them) */
+/* Buy: at the top of the hero's specs cell, right before "$350" */
 .bar {
-  padding: 0 var(--space-3) var(--space-3);
+  padding-bottom: var(--space-2);
 }
 
 /* Same look as BuyButton: solid ink, accent red on hover */

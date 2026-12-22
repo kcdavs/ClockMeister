@@ -1,6 +1,6 @@
 "use client";
 
-// The Buy button, under the color presets in the hero's sidebar (above the room photo), and the
+// The Buy button, at the top of the hero's specs cell (right before "$350"), and the
 // "Review your order" window it opens: a still picture of their clock + every part's color,
 // then "Looks right: checkout" (BuyButton → Stripe) or "Go back and change".
 // Added after a friend bought a clock in colors they didn't mean to pick.

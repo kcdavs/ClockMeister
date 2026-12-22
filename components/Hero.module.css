@@ -2,9 +2,9 @@
      ┌──────────────────────┬──────────────────────────┐
      │ intro                │                          │
      ├──────────────────────┤                          │
-     │ specs                │  viewer                  │
+     │ Buy + specs          │  viewer                  │
      ├──────────────────────┤  (all rows, taller       │
-     │ presets + Buy        │   than the screen)       │
+     │ presets              │   than the screen)       │
      ├──────────────────────┤                          │
      │ window (room photo)  │                          │
      │                      │                          │
@@ -63,8 +63,11 @@
 
 .specs {
   grid-column: 1 / 4;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+
+.specList {
   list-style: none;
-  padding: var(--space-2) var(--space-3);
   line-height: 2;
 }
 
