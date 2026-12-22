@@ -103,7 +103,7 @@ function planExplode(root: THREE.Object3D) {
     new THREE.Vector2((p.box.min[acrossA] + p.box.max[acrossA]) / 2, (p.box.min[acrossB] + p.box.max[acrossB]) / 2);
 
   const onDial = (p: Part) => p.zone === "frontFrame" || p.zone === "numerals";
-  // (the gray "Hour Wheel" is in the accents zone, but it's part of the time train)
+  // (the small "Hour Wheel" is in the accents zone, but it's part of the time train)
   const inTimeTrain = (p: Part) => TIME_TRAIN.includes(p.zone) || p.mesh.name.startsWith("Hour_Wheel");
   const isHardware = (p: Part) => p.zone === "fixed";
   const byDepth = (a: Part, b: Part) => lo(a) + hi(a) - (lo(b) + hi(b)); // back to front
@@ -236,11 +236,13 @@ export function ClockModel({ explodeAmount, colors, hovered, onHover, onPick }: 
 
   const model = useMemo(() => {
     const root = scene.clone(true);
+    root.updateMatrixWorld(true);
     root.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
-      const original = obj.material as THREE.MeshStandardMaterial;
-      const isGray = original.color.r > 0.5 && original.color.r < 0.8;
-      const zone = zoneForPart(obj.name, isGray);
+      // real size (the compressed model stores squashed numbers plus a scale on each part)
+      const size = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
+      const isSmall = Math.max(size.x, size.y, size.z) < 0.04; // metres
+      const zone = zoneForPart(obj.name, isSmall);
       if (!zone) console.warn("Part not in any color zone:", obj.name);
       obj.userData.zone = zone;
       const steel = zone === "fixed";

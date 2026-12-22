@@ -33,7 +33,7 @@ export default function OrderReview() {
       <p className={`${styles.price} label`}>Your clock · $350</p>
       <div className={styles.buyCell}>
         <button className={`${styles.buy} label`} onClick={show}>
-          Buy this clock →
+          Buy this clock · $350 →
         </button>
       </div>
 

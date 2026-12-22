@@ -55,10 +55,32 @@ export const ZONES: {
 // A leading "Mirror " is dropped: it only marks the mirrored copy of a part in Onshape,
 // so "Front" and "Front" are the same part.
 // isGray tells apart the two parts that are both named "Hour Wheel".
-export function zoneForPart(rawName: string, isGray: boolean): ZoneId | null {
-  const name = rawName.replace(/_/g, " ").replace(/^Mirror /, "");
+// Onshape names from the 2026-12-21 export ("skeleton frame" branch, Clock Assembly), turned
+// into the names the rest of the site uses. Add a line here when a part is renamed in Onshape.
+const RENAMED: [RegExp, string][] = [
+  [/^$|^mesh\d+( mesh)?$/, "Numeral"], // the 72 dial inlay pieces have no name (three.js calls them "meshN_mesh")
+  [/^Part 3$/, "Mainspring Barrel"],
+  [/^Part 4$/, "Esc Pallet"], // the anchor
+  [/^Wheel 80T/, "Drive Wheel"],
+  [/^Arbor W64/, "2nd Wheel"],
+  [/^Arbor W60/, "3rd Wheel"],
+  [/^Arbor W42/, "4th Wheel"],
+  [/^Ratchet click/, "Ratchet"],
+];
 
-  if (/^Part \d+$/.test(name)) return "numerals"; // unnamed parts are the numeral segments
+// A part's name as the site knows it ("Mirror " and three.js's underscores removed, renames applied)
+export function partName(rawName: string) {
+  const name = rawName.replace(/_/g, " ").replace(/^Mirror /, "").trim();
+  const hit = RENAMED.find(([from]) => from.test(name));
+  return hit ? hit[1] : name;
+}
+
+// isSmall: the part is under 4 cm across. Two parts are both called "Hour Wheel": the big one
+// behind the hands (its own zone) and a small one (accents).
+export function zoneForPart(rawName: string, isSmall: boolean): ZoneId | null {
+  const name = partName(rawName);
+
+  if (name === "Numeral" || /^Part \d+$/.test(name)) return "numerals"; // numeral segments
 
   if (name.startsWith("Mainspring Barrel")) return "barrel";
   if (name.startsWith("Drive Wheel")) return "driveWheel"; // the large first wheel of the train
@@ -67,13 +89,13 @@ export function zoneForPart(rawName: string, isGray: boolean): ZoneId | null {
   if (name.startsWith("Esc Wheel")) return "escWheel";
   if (name.startsWith("Esc Pallet")) return "escPallet";
   if (name.startsWith("Hour Hand") || name.startsWith("Minute Hand")) return "hands";
-  if (name.startsWith("Hour Wheel")) return isGray ? "accents" : "hourWheel";
+  if (name.startsWith("Hour Wheel")) return isSmall ? "accents" : "hourWheel";
   if (name.startsWith("Motion Works")) return "motionWheel";
   if (name.startsWith("Minute Arbor")) return "minuteArbor";
   if (name.startsWith("Front")) return "frontFrame";
   if (name.startsWith("Back")) return "rearFrame";
   if (name.startsWith("Pendant")) return "pendulum";
-  if (name.startsWith("Spur gear")) return "ratchet";
+  if (name.startsWith("Spur gear") || name.startsWith("Ratchet")) return "ratchet";
   // Bought stainless hardware: shown as steel, can't be selected or recolored
   if (name.startsWith("Hex socket") || name.startsWith("Shoulder Bolt")) return "fixed";
   if (name.startsWith("Pendulm Rod")) return "fixed";

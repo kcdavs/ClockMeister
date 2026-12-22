@@ -13,7 +13,6 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     // Third-party files copied in as-is (e.g. model-viewer for "View on your wall")
-    "public/vendor/**",
   ]),
 ]);
 

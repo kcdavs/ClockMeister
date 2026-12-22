@@ -7,14 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "model": "sh scripts/optimize-model.sh",
-    "model:ar": "node scripts/make-ar-model.mjs"
+    "model": "sh scripts/optimize-model.sh"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "next": "16.4.6",
-    "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "stripe": "^23.2.0",
@@ -23,7 +21,6 @@
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
     "@types/node": "^20",
-    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
