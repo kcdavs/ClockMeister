@@ -108,7 +108,7 @@ const SCHEMES: { id: string; name: string; strip: string[]; scheme: Scheme }[] =
     id: "pink",
     name: "Candy Apple",
     strip: ["Hot Pink", "Maroon Red", "Jade White"],
-    // Picked by the owner on the live site (2026-12-23)
+    // Picked by the owner on the live site (2026-12-23, updated 2026-12-30)
     scheme: {
       barrel: "Jade White",
       numerals: "Maroon Red",
@@ -120,9 +120,9 @@ const SCHEMES: { id: string; name: string; strip: string[]; scheme: Scheme }[] =
       frontFrame: "Jade White",
       rearFrame: "Jade White",
       motionWheel: "Hot Pink",
-      hourWheel: "Jade White",
+      hourWheel: "Maroon Red",
       minuteArbor: "Hot Pink",
-      pendulum: "Maroon Red",
+      pendulum: "Hot Pink",
       ratchet: "Maroon Red",
       accents: "Maroon Red",
     },
